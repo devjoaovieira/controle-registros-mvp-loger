@@ -1,0 +1,13 @@
+﻿{% extends "base.html" %}
+{% block title %}Visão Inicial — MVP Loger{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Visão inicial</h1>
+  <p>Centralização e padronização de registros administrativos e operacionais.</p>
+  <p><strong>Total de registros cadastrados:</strong> {{ total_registros }}</p>
+  <div class="actions-row">
+    <a class="btn btn-primary" href="{{ url_for('main.novo_registro') }}">Novo registro</a>
+    <a class="btn btn-secondary" href="{{ url_for('main.listar_registros') }}">Consultar registros</a>
+  </div>
+</section>
+{% endblock %}

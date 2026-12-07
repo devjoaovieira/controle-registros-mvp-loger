@@ -1,0 +1,85 @@
+﻿{% extends "base.html" %}
+{% block title %}Consultar Registros — MVP Loger{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Consultar registros</h1>
+  <form method="get" action="{{ url_for('main.listar_registros') }}">
+    <div class="field">
+      <label for="filtro-titulo">Pesquisar por título</label>
+      <input id="filtro-titulo" name="titulo" type="text" value="{{ filtros.titulo }}">
+    </div>
+    <div class="field">
+      <label for="filtro-categoria">Categoria</label>
+      <select id="filtro-categoria" name="categoria">
+        <option value="">Todas as categorias</option>
+        {% for cat in categorias %}
+          <option value="{{ cat.id_categoria }}" {% if filtros.categoria == cat.id_categoria|string %}selected{% endif %}>
+            {{ cat.nome }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="filtro-status">Status</label>
+      <select id="filtro-status" name="status">
+        <option value="">Todos os status</option>
+        {% for st in status_permitidos %}
+          <option value="{{ st }}" {% if filtros.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.listar_registros') }}">Limpar filtros</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  {% if resultado.itens %}
+    <p>Exibindo {{ resultado.itens|length }} de {{ resultado.total }} registro(s) — Página {{ resultado.pagina }} de {{ resultado.total_paginas }}.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Categoria</th>
+            <th>Status</th>
+            <th>Atualizado em</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in resultado.itens %}
+          <tr>
+            <td>#{{ item.id_registro }}</td>
+            <td>{{ item.titulo }}</td>
+            <td>{{ item.categoria_nome }}</td>
+            <td>
+              <span class="status-tag">
+                {% if item.status == 'Pendente' %}[Pendente]{% elif item.status == 'Em andamento' %}[Em andamento]{% else %}[Concluído]{% endif %}
+              </span>
+            </td>
+            <td>{{ item.data_atualizacao }}</td>
+            <td><a class="btn btn-secondary" href="{{ url_for('main.editar_registro_view', id_registro=item.id_registro) }}">Editar</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if resultado.total_paginas > 1 %}
+      <div class="actions-row" style="margin-top:1rem;">
+        {% if resultado.pagina > 1 %}
+          <a class="btn btn-secondary" href="{{ url_for('main.listar_registros', titulo=filtros.titulo, categoria=filtros.categoria, status=filtros.status, pagina=resultado.pagina - 1) }}">Anterior</a>
+        {% endif %}
+        {% if resultado.pagina < resultado.total_paginas %}
+          <a class="btn btn-secondary" href="{{ url_for('main.listar_registros', titulo=filtros.titulo, categoria=filtros.categoria, status=filtros.status, pagina=resultado.pagina + 1) }}">Próxima</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p><strong>Nenhum registro encontrado</strong> para os critérios informados.</p>
+  {% endif %}
+</section>
+{% endblock %}

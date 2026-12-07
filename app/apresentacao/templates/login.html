@@ -1,0 +1,20 @@
+﻿{% extends "base.html" %}
+{% block title %}Acesso — Controle de Registros{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 440px;">
+  <h1>Acesso de demonstração</h1>
+  <p>Informe suas credenciais para gerenciar registros administrativos e operacionais.</p>
+  <form method="post" action="{{ url_for('main.login') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="username">Usuário</label>
+      <input id="username" name="username" type="text" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-primary">Entrar</button>
+  </form>
+</section>
+{% endblock %}
