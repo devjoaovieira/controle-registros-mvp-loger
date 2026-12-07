@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Controle de Registros — MVP Loger{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">Controle de Registros — MVP Loger</div>
+    <span class="badge-demo">Ambiente demonstrativo</span>
+  </header>
+  <div class="layout">
+    {% if session.get('usuario') %}
+    <nav class="sidebar" aria-label="Menu principal">
+      <a class="nav-link" href="{{ url_for('main.index') }}">Visão inicial</a>
+      <a class="nav-link" href="{{ url_for('main.novo_registro') }}">Novo registro</a>
+      <a class="nav-link" href="{{ url_for('main.listar_registros') }}">Consultar registros</a>
+      <form method="post" action="{{ url_for('main.logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-secondary" style="width:100%;">Sair da demonstração</button>
+      </form>
+    </nav>
+    {% endif %}
+    <main class="content">
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, texto in mensagens %}
+          <div class="alert alert-{{ categoria }}" role="status">{{ texto }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

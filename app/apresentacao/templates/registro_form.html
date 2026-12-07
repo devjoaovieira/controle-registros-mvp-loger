@@ -1,0 +1,49 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ 'Novo registro' if modo == 'novo' else 'Editar registro #' ~ registro.id_registro }} — MVP Loger{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ 'Novo registro' if modo == 'novo' else 'Editar registro #' ~ registro.id_registro }}</h1>
+  {% if modo == 'editar' %}
+    <p><strong>Identificador:</strong> #{{ registro.id_registro }} | <strong>Criado em:</strong> {{ registro.data_criacao }}</p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="titulo">Título (obrigatório)</label>
+      <input id="titulo" name="titulo" type="text" maxlength="150" required value="{{ form_data.titulo }}">
+    </div>
+    <div class="field">
+      <label for="descricao">Descrição (opcional)</label>
+      <textarea id="descricao" name="descricao" rows="3">{{ form_data.descricao or '' }}</textarea>
+    </div>
+    <div class="field">
+      <label for="id_categoria">Categoria (obrigatória)</label>
+      <select id="id_categoria" name="id_categoria" required>
+        <option value="">Selecione uma categoria</option>
+        {% for cat in categorias %}
+          <option value="{{ cat.id_categoria }}" {% if form_data.id_categoria|string == cat.id_categoria|string %}selected{% endif %}>
+            {{ cat.nome }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status (obrigatório)</label>
+      {% if modo == 'novo' %}
+        <input id="status" type="text" value="Pendente" disabled aria-describedby="status-ajuda">
+        <small id="status-ajuda">Todo novo registro inicia obrigatoriamente como Pendente.</small>
+      {% else %}
+        <select id="status" name="status" required>
+          {% for st in status_permitidos %}
+            <option value="{{ st }}" {% if form_data.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Salvar registro</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.listar_registros') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
